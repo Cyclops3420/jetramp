@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B12" />
+  <title>JetRamp · 1-Click USD to Crypto &amp; Scramjet Proxy</title>
+  <meta name="description" content="Sleek 1-click USD-to-crypto best-rate router and Scramjet web proxy wrapper supporting Monero (XMR), Bitcoin, Litecoin, Visa, Mastercard, and URL-specified wallets." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- Scramjet 2.1 Controller API -->
+  <script src="/controller/controller.api.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <a href="/" class="brand" id="brandLink">
+        <img src="/favicon.svg" alt="" width="30" height="30" class="brand-icon" />
+        <div>
+          <span class="brand-name">JetRamp</span>
+          <span class="brand-sub">Best-Rate Router · Scramjet 2.1</span>
+        </div>
+      </a>
+
+      <nav class="tabs" role="tablist" aria-label="Workspace Views">
+        <button class="tab active" data-tab="router" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>1-Click Buy</span>
+        </button>
+        <button class="tab" data-tab="p2p" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          <span>P2P Desks</span>
+        </button>
+        <button class="tab" data-tab="proxy" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Scramjet Proxy</span>
+        </button>
+      </nav>
+
+      <div class="status-group">
+        <span class="pill pill-live" id="priceSourcePill" title="Live market price source">
+          <span class="dot"></span>
+          <span id="priceSourceText">Loading rates…</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Auto-launch banner (shown only when ?auto=1 is in URL) -->
+    <div class="auto-banner hidden" id="autoBanner" role="status" aria-live="polite">
+      <div class="auto-banner-inner">
+        <span class="spinner-sm"></span>
+        <span id="autoBannerText">Launching best rate in 4s…</span>
+        <button class="btn btn-ghost btn-sm" id="autoCancelBtn">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="autoNowBtn">Go Now</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: 1-CLICK BEST-RATE ROUTER -->
+    <main class="view active" id="view-router">
+      <section class="hero-copy">
+        <div class="hero-badge">Non-custodial URL routing · Supports Monero (XMR)</div>
+        <h1>Best-rate USD to crypto, <span class="grad-text">straight to your wallet.</span></h1>
+        <p class="hero-desc">
+          Pass the coin and destination address right in the URL (e.g. <code>/xmr/48e…icoD?amount=250</code>).
+          JetRamp compares card rails across Visa, Mastercard, Apple Pay, Google Pay &amp; Amex, then launches the highest-payout route in one click.
+        </p>
+      </section>
+
+      <div class="router-grid">
+        <!-- Left Panel: Input Form -->
+        <section class="card form-card" aria-label="Payment configuration">
+          <div class="field">
+            <div class="field-head">
+              <label for="amountInput">You pay (USD)</label>
+              <div class="quick-amounts" role="group" aria-label="Quick USD amounts">
+                <button type="button" class="chip" data-amount="50">$50</button>
+                <button type="button" class="chip" data-amount="100">$100</button>
+                <button type="button" class="chip" data-amount="250">$250</button>
+                <button type="button" class="chip" data-amount="500">$500</button>
+                <button type="button" class="chip" data-amount="1000">$1k</button>
+              </div>
+            </div>
+            <div class="amount-wrap">
+              <span class="currency-prefix">$</span>
+              <input id="amountInput" type="number" min="1" max="50000" step="1" value="100" inputmode="decimal" />
+              <span class="currency-tag">USD</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="coinSelect">You receive</label>
+              <span class="spot-readout" id="spotReadout">1 XMR ≈ —</span>
+            </div>
+            <div class="coin-row">
+              <select id="coinSelect" aria-label="Select cryptocurrency"></select>
+              <div class="coin-pills" id="coinQuickPills" aria-label="Popular coins"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="addressInput">Destination wallet address</label>
+              <button type="button" class="link-btn" id="pasteAddrBtn">Paste</button>
+            </div>
+            <div class="addr-wrap">
+              <input id="addressInput" type="text" autocomplete="off" spellcheck="false" placeholder="Paste XMR, BTC, LTC, ETH… address (or pass in URL)" />
+            </div>
+            <div class="addr-status" id="addressStatus">Optional for browsing rates · required for auto-prefill</div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label>Card / payment brand</label>
+            </div>
+            <div class="brand-filters" id="cardBrandFilters" role="group" aria-label="Card brand filter">
+              <button type="button" class="brand-chip active" data-card="all">All Cards</button>
+              <button type="button" class="brand-chip" data-card="visa">
+                <span class="card-badge badge-visa">VISA</span>
+              </button>
+              <button type="button" class="brand-chip" data-card="mastercard">
+                <span class="card-badge badge-mc"><i></i><i></i></span> Mastercard
+              </button>
+              <button type="button" class="brand-chip" data-card="applepay">Apple Pay</button>
+              <button type="button" class="brand-chip" data-card="googlepay">G Pay</button>
+              <button type="button" class="brand-chip" data-card="amex">
+                <span class="card-badge badge-amex">AMEX</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label>Launch mode</label>
+            </div>
+            <div class="mode-toggle" role="group" aria-label="Launch mode">
+              <button type="button" class="mode-btn active" data-mode="direct" id="modeDirectBtn">
+                <strong>Direct Checkout</strong>
+                <span>Safe for Visa/MC &amp; 3DS</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="proxy" id="modeProxyBtn">
+                <strong>Scramjet Proxy</strong>
+                <span>Browse inside proxy</span>
+              </button>
+            </div>
+            <p class="mode-note" id="modeNote">
+              Card checkouts use Direct HTTPS so Visa/Mastercard 3DS &amp; anti-fraud work cleanly and card details never traverse the proxy.
+            </p>
+          </div>
+
+          <!-- Shareable URL Bar -->
+          <div class="share-box">
+            <div class="share-head">
+              <span>Shareable 1-click payment link</span>
+              <label class="inline-check">
+                <input type="checkbox" id="shareAutoCheck" />
+                <span>Auto-launch</span>
+              </label>
+            </div>
+            <div class="share-row">
+              <input id="shareUrlInput" type="text" readonly aria-label="Generated shareable link" />
+              <button type="button" class="btn btn-secondary btn-sm" id="copyShareBtn">Copy</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel: Best Rate & Provider Comparison -->
+        <section class="results-col" aria-label="Rate comparison">
+          <div class="card best-card" id="bestCard">
+            <div class="best-top">
+              <span class="best-label">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>
+                Best Rate
+              </span>
+              <button type="button" class="btn btn-ghost btn-xs" id="refreshBtn" title="Refresh quotes">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                Refresh
+              </button>
+            </div>
+
+            <div class="best-main" id="bestMain">
+              <div class="skeleton-line lg"></div>
+              <div class="skeleton-line sm"></div>
+            </div>
+
+            <div class="best-actions" id="bestActions"></div>
+            <div class="best-note hidden" id="xmrNote">
+              <strong>Monero (XMR) rail note:</strong> Mainstream card processors (including Guardarian) no longer sell XMR directly by card. The <strong>2-step Card → LTC → XMR</strong> route gives the highest Visa/Mastercard approval rate while keeping Litecoin network fees around ~$0.02 and pre-filling your XMR address into the instant swap.
+            </div>
+          </div>
+
+          <div class="card list-card">
+            <div class="list-head">
+              <h2>All Ranked Routes</h2>
+              <span class="muted small" id="quoteCountText">Fetching…</span>
+            </div>
+            <div class="quotes-list" id="quotesList">
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: P2P DESKS DIRECTORY -->
+    <section class="view" id="view-p2p" aria-label="P2P USD to Crypto Directory">
+      <div class="section-head">
+        <div>
+          <h2>Peer-to-Peer Marketplaces &amp; Swap Aggregators</h2>
+          <p class="muted">Browse non-custodial P2P desks and privacy swap aggregators directly or inside the Scramjet proxy.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="openProxyQuickBtn">Open Scramjet Browser →</button>
+      </div>
+      <div class="p2p-grid" id="p2pGrid"></div>
+    </section>
+
+    <!-- TAB 3: SCRAMJET PROXY BROWSER -->
+    <section class="view" id="view-proxy" aria-label="Scramjet Proxy Browser">
+      <div class="card proxy-shell">
+        <div class="proxy-toolbar">
+          <div class="proxy-nav-btns">
+            <button type="button" class="icon-btn" id="proxyBackBtn" title="Back" disabled>←</button>
+            <button type="button" class="icon-btn" id="proxyFwdBtn" title="Forward" disabled>→</button>
+            <button type="button" class="icon-btn" id="proxyReloadBtn" title="Reload" disabled>↻</button>
+          </div>
+          <form class="proxy-url-form" id="proxyUrlForm">
+            <span class="proxy-lock" id="proxyStatusDot" title="Proxy status"></span>
+            <input type="text" id="proxyUrlInput" placeholder="Enter URL to browse via Scramjet (e.g. https://trocador.app/en/)" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="btn btn-primary btn-sm">Go</button>
+          </form>
+          <div class="proxy-right-btns">
+            <span class="pill pill-subtle" id="proxyStatusLabel">Idle</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="proxyPopoutBtn" title="Open current URL directly">Direct ↗</button>
+          </div>
+        </div>
+
+        <div class="proxy-bookmarks" id="proxyBookmarks"></div>
+
+        <div class="proxy-notice">
+          <strong>Security tip:</strong> Scramjet routes traffic through this server's Wisp WebSocket relay (<code>/wisp/</code>). Use it for browsing P2P marketplaces, swap comparators, and explorers. For entering <strong>Visa / Mastercard</strong> card details or completing 3DS checks, switch to <strong>Direct Checkout</strong> so sensitive card data stays solely between your browser and the payment processor.
+        </div>
+
+        <div class="proxy-viewport" id="proxyViewport">
+          <div class="proxy-empty" id="proxyEmpty">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <h3>Scramjet 2.1 + Epoxy TLS Ready</h3>
+            <p class="muted">Pick a P2P desk or swap aggregator above, or enter any HTTPS URL to launch it inside the sandboxed proxy frame.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="proxyLaunchDefaultBtn">Open Trocador.app via Scramjet</button>
+          </div>
+          <iframe id="proxyFrame" class="proxy-frame hidden" title="Scramjet Proxy Viewport" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>JetRamp</strong> · Non-custodial router &amp; Scramjet 2.1 proxy wrapper. We never hold funds, store wallet keys, or process card numbers.
+      </div>
+      <div class="footer-links">
+        <span>URL format: <code>/:coin/:address?amount=250</code></span>
+        <span>·</span>
+        <a href="/health" target="_blank" rel="noopener">Health</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
