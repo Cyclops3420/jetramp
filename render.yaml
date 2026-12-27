@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: jetramp
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: WISP_ALLOW_DIRECT_IPS
+        value: "false"
+      # Optional live partner API keys (leave blank to use keyless live spot rates):
+      - key: GUARDARIAN_API_KEY
+        sync: false
+      - key: CHANGENOW_API_KEY
+        sync: false
+      - key: EXOLIX_API_KEY
+        sync: false
+      - key: MOONPAY_PUBLIC_KEY
+        sync: false
+      - key: MOONPAY_SECRET_KEY
+        sync: false
+      - key: MERCURYO_WIDGET_ID
+        sync: false
+      - key: MERCURYO_SECRET
+        sync: false
+      - key: RAMP_HOST_API_KEY
+        sync: false
+      - key: TRANSAK_API_KEY
+        sync: false

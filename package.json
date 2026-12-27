@@ -1,0 +1,24 @@
+{
+  "name": "jetramp",
+  "version": "1.0.0",
+  "description": "Sleek 1-click USD-to-crypto best-rate router & Scramjet proxy wrapper with Monero (XMR) support, URL-driven wallet targeting, and Render deployment.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/crypto.js && node --check lib/providers.js && node --check public/app.js && node --check public/sw.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@mercuryworkshop/epoxy-transport": "^3.0.2",
+    "@mercuryworkshop/libcurl-transport": "^2.0.6",
+    "@mercuryworkshop/scramjet": "^2.1.0",
+    "@mercuryworkshop/scramjet-controller": "^0.1.0",
+    "@mercuryworkshop/wisp-js": "^0.5.4",
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}
